@@ -36,7 +36,7 @@ export default function additional() {
             {/* <Link href="https://www.supremesanhedrin.ru/">Пятая</Link> */}
             <Link href="/lights">Светильники</Link>
             <Link href="/tribesisrael/1">12 Колен</Link>
-            <Link href="/verdict">Вердикты</Link>
+            <Link href="/verdicts">Вердикты</Link>
           </div>
         </div>
         <button className={styles.buеton}>
