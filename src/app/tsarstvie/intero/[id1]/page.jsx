@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import styles from "../intero/styles.module.css";
+import styles from "../styles.module.css";
 import Link from "next/link";
 
 export default function law() {
