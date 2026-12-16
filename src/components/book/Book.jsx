@@ -21,7 +21,7 @@ const Book = (props) => {
   const bookRef = useRef(null);
   const wrapperRef = useRef(null);
   const pendingPageSelectionRef = useRef(null);
-  const [viewport, setViewport] = useState({ width: 1920, height: 1080 });
+  const [viewport, setViewport] = useState(null);
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedPage, setSelectedPage] = useState(0);
@@ -48,6 +48,11 @@ const Book = (props) => {
     return () => observer.disconnect();
   }, []);
 
+  // ждём первый замер окна — иначе первый рендер идёт с догадочными 1920x1080
+  if (!viewport) {
+    return <div className={styles.wrapper} ref={wrapperRef} />;
+  }
+
   const isMobile = viewport.width <= 768 || viewport.height <= 500;
 
   // если родитель ещё не измерен — fallback на окно с запасом
@@ -63,11 +68,17 @@ const Book = (props) => {
       : Math.max(320, Math.min(1000, availW - 16)),
   );
 
-  // высота: вписываемся в родителя минус навигация — скролла не будет
-  const capH = props.fitViewport ? availH - NAV_RESERVE : 600;
+  // высота: на мобильном меряем от окна — родитель (bookArea) сжимается
+  // вместе с книгой, его замер для capH непригоден
+  const capH = isMobile
+    ? viewport.height - NAV_RESERVE
+    : props.fitViewport
+      ? availH - NAV_RESERVE
+      : 600;
+
   const pageHeight = Math.floor(
     isMobile
-      ? Math.max(180, Math.min(600, capH, pageWidth * 1.2))
+      ? Math.max(180, Math.min(600, capH, pageWidth * 1.7))
       : Math.max(300, Math.min(600, capH)),
   );
 

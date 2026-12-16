@@ -15,7 +15,7 @@ export default function VerdictsIndex() {
           </li>
         ))}
       </ul>
-      <Link href="/additional" className={styles.backLink}>
+      <Link href="/sanhedrin" className={styles.backLink}>
         ← Назад
       </Link>
     </main>

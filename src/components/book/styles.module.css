@@ -16,11 +16,13 @@
   display: flex;
   flex-direction: column;
   width: 300px;
+  max-width: 100%; /* чтобы 300px не ломали узкий экран */
   height: 300px;
 }
 
 .book {
   background-repeat: no-repeat;
+  max-width: 100%;
 }
 
 .bookContainer {
@@ -36,7 +38,7 @@
   flex-wrap: wrap;
   gap: 6px;
   max-width: min(100%, 500px);
-  margin-bottom: 6px; /* добавить эту строку */
+  margin-bottom: 6px;
 }
 
 .pageButton {
@@ -59,11 +61,11 @@
 
 .navigation {
   position: absolute;
-    right: 2px;
-    bottom: 1px;   /* было 12 — поставь 4px, стрелки опустятся */
-    z-index: 10;
-    display: flex;
-    gap: 18px;
+  right: 2px;
+  bottom: 1px;
+  z-index: 10;
+  display: flex;
+  gap: 18px;
 }
 
 .navigationButton {
@@ -91,48 +93,33 @@
   left: 50px;
   color: rgb(254, 7, 7);
   background-color: transparent;
-  border: 30;
+  border: none; /* было border: 30 — это невалидное значение, браузер его отбрасывал */
   z-index: 100;
 }
 
-.firstPage {
-  text-align: center;
-  padding: 20px;
-  font-size: 19px;
-  color: #14eb00;
-  border: 1px solid red;
-  /* background-color: blueviolet; */
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.secondPage {
-  text-align: center;
-  padding: 20px;
-  font-size: 19px;
-  border: 1px solid red;
-  color: #14eb00;
-
-  /* background-color: aqua; */
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
+.firstPage,
+.secondPage,
 .thirdPage {
   text-align: center;
   padding: 20px;
   font-size: 19px;
   color: #14eb00;
   border: 1px solid red;
-  /* background-color: blue; */
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
 }
 
-@media screen and (max-width: 576px) {
+@media (max-width: 920px) {
+  .firstPage,
+  .secondPage,
+  .thirdPage {
+    padding: 16px;
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 625px) {
   .firstPage,
   .secondPage,
   .thirdPage {
@@ -144,19 +131,66 @@
     overflow-wrap: anywhere;
   }
 
-  .book {
-    max-width: 100%;
+.wrapper {
+    padding-top: 30px;
   }
 
+  .wrappe {
+    font-size: 32px;
+    width: 260px;
+    height: 260px;
+  }
   .navigation {
     right: 8px;
     bottom: 8px;
     gap: 6px;
   }
-
   .navigationButton {
     width: 40px;
     height: 40px;
     font-size: 24px;
+  }
+}
+
+@media (max-width: 425px) {
+  .firstPage,
+  .secondPage,
+  .thirdPage {
+    padding: 10px;
+    font-size: clamp(13px, 3.8vw, 16px);
+  }
+  .wrappe {
+    width: 220px;
+    height: 220px;
+    font-size: 26px;
+  }
+  .button {
+    top: 30px;
+    left: 30px;
+    font-size: 17px;
+  }
+}
+
+@media (max-width: 350px) {
+  .firstPage,
+  .secondPage,
+  .thirdPage {
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .wrappe {
+    width: 190px;
+    height: 190px;
+    font-size: 22px;
+  }
+  .pageButton {
+    width: 30px;
+    height: 24px;
+  }
+  .navigationButton {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
   }
 }

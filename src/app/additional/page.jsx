@@ -28,15 +28,15 @@ export default function additional() {
             Неффалимова народа
           </h1>
           <div className={styles.wrapp}>
-            <Link href="/powers">Грамата разбойника</Link>
+            <Link href="/sanhedrin">Синедрион</Link>
             <Link href="/commandments/1">Заповеди</Link>
-            <Link href="/tsarstvie/law">Сотрудничество</Link>
+            {/* <Link href="/tsarstvie/law">Сотрудничество</Link> */}
             <Link href="/tsarstvie/almasih">Престол Давида</Link>
             <Link href="/tsarstvie/churches">Семь церквей</Link>
             {/* <Link href="https://www.supremesanhedrin.ru/">Пятая</Link> */}
             <Link href="/lights">Светильники</Link>
             <Link href="/tribesisrael/1">12 Колен</Link>
-            <Link href="/verdicts">Вердикты</Link>
+            {/* <Link href="/verdicts">Вердикты</Link> */}
           </div>
         </div>
         <button className={styles.buеton}>

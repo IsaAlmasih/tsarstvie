@@ -121,3 +121,98 @@
     font-weight: 700;
 }
 
+/* ---- мобильный режим таблицы досье ---- */
+
+@media (max-width: 768px) {
+  .page {
+  padding: 10px 8px;
+  overflow-y: auto;
+  justify-content: flex-start;
+}
+
+.table {
+    margin-top: 30px; /* опусти карточку ниже от верхнего края */
+  }
+  .table,
+  .table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .table thead {
+    display: none; /* заголовки заменяют подписи ::before */
+  }
+
+  .table tr {
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 6px;
+    border: 1px solid #14eb00;
+    box-sizing: border-box;
+  }
+
+  .table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 3px 2px;
+    border: none;
+  }
+
+  .table td:nth-child(1)::before { content: "Фамилия"; }
+  .table td:nth-child(2)::before { content: "Имя"; }
+  .table td:nth-child(3)::before { content: "Отчество"; }
+  .table td:nth-child(4)::before { content: "Дата рожд."; }
+  .table td:nth-child(5)::before { content: "Досье"; }
+  .table td:nth-child(6)::before { content: "Просмотр"; }
+  .table td:nth-child(7)::before { content: ""; }
+
+  /* пустые ячейки черновика — без подписи */
+  .table td:empty::before {
+    content: "";
+  }
+
+  .table td:nth-child(1)::before,
+  .table td:nth-child(2)::before,
+  .table td:nth-child(3)::before,
+  .table td:nth-child(4)::before,
+  .table td:nth-child(5)::before,
+  .table td:nth-child(6)::before {
+    color: #14eb00;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .input {
+    font-size: 14px;
+    padding: 4px 6px;
+  }
+
+  .rowSaveButton {
+    font-size: 14px;
+    padding: 4px 10px;
+  }
+}
+
+@media (max-width: 425px) {
+  .table tr {
+    padding: 4px;
+  }
+  .input {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 350px) {
+  .table td {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .table td .input {
+    width: 100%;
+  }
+}
