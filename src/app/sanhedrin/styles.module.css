@@ -83,7 +83,9 @@
   color: azure;
   text-decoration: none;
   font-size: 22px;
-  transition: background-color 0.25s ease, transform 0.15s ease;
+  transition:
+    background-color 0.25s ease,
+    transform 0.15s ease;
 }
 
 .item:hover {
@@ -135,7 +137,7 @@
   .wrapper {
     margin-top: 130px;
   }
-  
+
   .list {
     grid-template-columns: 1fr;
   }
@@ -146,7 +148,7 @@
 
 @media (max-width: 350px) {
   .wrapper {
-    margin-top: 130px;
+    margin-top: 60px;
   }
   .title {
     font-size: 30px;
