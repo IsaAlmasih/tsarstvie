@@ -3,6 +3,8 @@
 import styles from "./styles.module.css";
 import Link from "next/link";
 
+import { CATEGORIES } from "./data";
+
 const ITEMS = [
   { href: "/sanhedrin/kanony/monaham", name: "Монахам" },
   { href: "/sanhedrin/kanony/svyatym-muzham", name: "Святым мужам" },
@@ -18,9 +20,13 @@ export default function Kanony() {
         <h1 className={styles.title}>Каноны</h1>
 
         <nav className={styles.list}>
-          {ITEMS.map((item) => (
-            <Link key={item.href} href={item.href} className={styles.item}>
-              <span>{item.name}</span>
+          {CATEGORIES.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/sanhedrin/kanony/${cat.slug}`}
+              className={styles.item}
+            >
+              <span>{cat.title}</span>
               <span className={styles.itemArrow}>→</span>
             </Link>
           ))}

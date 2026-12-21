@@ -1,0 +1,256 @@
+.page {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 40px 16px 80px;
+  box-sizing: border-box;
+}
+
+.page::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 162, 90, 0.25) 15%,
+    #c9a25a 50%,
+    rgba(201, 162, 90, 0.25) 85%,
+    transparent 100%
+  );
+  z-index: 10;
+}
+
+
+.article {
+  width: 100%;
+  max-width: 1160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  color: azure;
+  text-align: center;
+}
+
+.medallion {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgb(12, 0, 59);
+  font-size: 34px;
+  box-shadow: 0 0 40px 6px rgba(255, 0, 0, 0.35);
+}
+
+.overline {
+  margin: 6px 0 0;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.title {
+  margin: 0;
+  font-size: 46px;
+  letter-spacing: 2px;
+}
+
+.divider {
+  width: 64px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #c9a25a, transparent);
+}
+
+.quote {
+  max-width: 640px;
+  margin: 6px 0 0;
+  padding: 4px 0 4px 18px;
+  border-left: 2px solid #c9a25a;
+  font-style: italic;
+  font-size: 18px;
+  line-height: 1.6;
+  text-align: left;
+  opacity: 0.92;
+}
+
+.quoteRef {
+  display: block;
+  margin-top: 8px;
+  font-style: normal;
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.body {
+  max-width: 1500px;
+}
+
+.body p {
+  margin: 0 0 14px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.trait {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  font-size: 14px;
+}
+
+.navRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.navLink {
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  font-size: 15px;
+  transition: background-color 0.25s ease;
+}
+
+.navLink:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.back {
+  padding: 10px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  font-size: 18px;
+  transition: background-color 0.25s ease;
+}
+
+.back:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+
+.docLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.docLink {
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: rgba(12, 0, 59, 0.6);
+  color: azure;
+  text-decoration: none;
+  font-size: 16px;
+  transition: background-color 0.25s ease;
+}
+
+.docLink:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.photoWrap {
+  flex-basis: 100%;
+  margin: 10px 0 0;
+  width: 100%;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  border: 1px solid rgba(201, 162, 90, 0.5);
+  border-radius: 10px;
+  box-shadow: 0 0 30px 4px rgba(255, 0, 0, 0.18);
+}
+
+.photoCaption {
+  margin-top: 8px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  padding: 20px;
+  z-index: 100;
+  overflow: auto;
+}
+
+.lightboxImg {
+  margin: auto;
+  max-width: 90vw;
+  max-height: 90vh;
+  object-fit: contain;
+  border: 1px solid rgba(201, 162, 90, 0.5);
+  border-radius: 10px;
+  cursor: zoom-in;
+  transition: transform 0.25s ease;
+}
+
+.lightboxImgZoom {
+  margin: auto;
+  max-width: none;
+  max-height: none;
+  width: calc(100vw - 40px);
+  height: auto;
+  object-fit: contain;
+  border: 1px solid rgba(201, 162, 90, 0.5);
+  border-radius: 10px;
+  cursor: zoom-out;
+  flex-shrink: 0;
+}
+
+
+
+
+@media (max-width: 625px) {
+  .page {
+    padding-top: 120px;
+  }
+  .title {
+    font-size: 32px;
+  }
+  .quote {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 425px) {
+  .page {
+    padding: 110px 12px 60px;
+  }
+  .title {
+    font-size: 28px;
+  }
+  .navRow {
+    flex-direction: column;
+  }
+  .navLink {
+    text-align: center;
+  }
+}
