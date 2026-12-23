@@ -1,22 +1,18 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./styles.module.css";
 import HTMLFlipBook from "react-pageflip";
 import DossierForm from "../../components/DossierForm/DossierForm";
 
-// резерв под навигацию, селектор страниц и отступы
 const NAV_RESERVE = 130;
+const PER_PAGE_DESKTOP = 12;
+const PER_PAGE_MOBILE = 4;
+
+const norm = (v) => (v === "нет данных" ? "" : v || "");
 
 const Book = (props) => {
   const bookKey = props.bookKey ?? "bookone";
-  const pages = props.pages?.length
-    ? props.pages
-    : [
-        <DossierForm key="dossier" bookKey={bookKey} />,
-        "html второй страницы",
-        "html третьей страницы",
-      ];
-  const pageCount = pages.length;
+  const people = props.people ?? [];
 
   const bookRef = useRef(null);
   const wrapperRef = useRef(null);
@@ -25,65 +21,56 @@ const Book = (props) => {
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [currentPage, setCurrentPage] = useState(0);
   const [selectedPage, setSelectedPage] = useState(0);
+  const [query, setQuery] = useState("");
+  const [dateQuery, setDateQuery] = useState("");
 
   useEffect(() => {
-    const updateViewport = () => {
+    const updateAll = () => {
       setViewport({ width: window.innerWidth, height: window.innerHeight });
+      const el = wrapperRef.current?.parentElement;
+      if (el) {
+        setArea({ width: el.clientWidth, height: el.clientHeight });
+      }
     };
-    updateViewport();
-    window.addEventListener("resize", updateViewport);
-    return () => window.removeEventListener("resize", updateViewport);
+    updateAll();
+    window.addEventListener("resize", updateAll);
+    return () => window.removeEventListener("resize", updateAll);
   }, []);
 
-  // меряем реальную высоту родителя книги (bookArea), а не окна целиком
-  useEffect(() => {
-    const el = wrapperRef.current?.parentElement;
-    if (!el) return;
-    const updateArea = () => {
-      setArea({ width: el.clientWidth, height: el.clientHeight });
-    };
-    updateArea();
-    const observer = new ResizeObserver(updateArea);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // ждём первый замер окна — иначе первый рендер идёт с догадочными 1920x1080
   if (!viewport) {
     return <div className={styles.wrapper} ref={wrapperRef} />;
   }
 
   const isMobile = viewport.width <= 768 || viewport.height <= 500;
 
-  // если родитель ещё не измерен — fallback на окно с запасом
   const availW = area.width || viewport.width;
   const availH =
     area.height ||
     Math.max(300, viewport.height - (props.fitViewport ? 280 : 160));
 
-  // ширина: не шире родителя и не больше 1000
-  const pageWidth = Math.floor(
-    isMobile
-      ? Math.max(160, Math.min(500, availW - 16))
-      : Math.max(320, Math.min(1000, availW - 16)),
-  );
-
-  // высота: на мобильном меряем от окна — родитель (bookArea) сжимается
-  // вместе с книгой, его замер для capH непригоден
   const capH = isMobile
     ? viewport.height - NAV_RESERVE
     : props.fitViewport
-      ? availH - NAV_RESERVE
+      ? availH - NAV_RESERVE - 140
       : 600;
 
-  const pageHeight = Math.floor(
-    isMobile
-      ? Math.max(180, Math.min(600, capH, pageWidth * 1.7))
-      : Math.max(300, Math.min(600, capH)),
+  const step = (n, s = 20) => Math.floor(n / s) * s;
+
+  const pageWidth = step(
+    Math.floor(
+      isMobile
+        ? Math.max(160, Math.min(500, availW - 16))
+        : Math.max(320, Math.min(1000, availW - 16)),
+    ),
   );
 
-  // одна страница — один selector
-  const selectorCount = pageCount;
+  const pageHeight = step(
+    Math.floor(
+      isMobile
+        ? Math.max(180, Math.min(600, capH, pageWidth * 1.7))
+        : Math.max(300, Math.min(620, capH)),
+    ),
+  );
 
   const handleFlip = (event) => {
     setCurrentPage(event.data);
@@ -95,19 +82,105 @@ const Book = (props) => {
     }
   };
 
+  const goToPage = (target) => {
+    const pf = bookRef.current?.pageFlip();
+    if (!pf) return;
+    try {
+      pf.flip(target);
+    } catch {
+      // если анимация ещё не закончилась — просто мгновенный переход
+      try {
+        pf.turnToPage(target);
+      } catch {
+        /* пользователь нажмёт ещё раз */
+      }
+    }
+  };
+
+  // поиск по ФИО и дате — здесь, на уровне книги
+  const q = query.trim().toLowerCase();
+  const dq = dateQuery.trim().toLowerCase();
+  const dqDigits = dq.replace(/\D/g, "");
+
+  const filtered = people.filter((p) => {
+    const fio = [norm(p.surname), norm(p.name), norm(p.patronymic)]
+      .join(" ")
+      .toLowerCase();
+    const fioOk = q ? fio.includes(q) : true;
+
+    let dateOk = true;
+    if (dq) {
+      const iso = p.birthDate || "";
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const ru = m ? `${m[3]}.${m[2]}.${m[1]}` : "";
+      dateOk =
+        iso.includes(dq) ||
+        (ru && ru.includes(dq)) ||
+        (dqDigits && ru && ru.replace(/\D/g, "").includes(dqDigits));
+    }
+    return fioOk && dateOk;
+  });
+
+  // на мобильном карточки высокие — кладём меньше записей на страницу
+  const perPage = isMobile ? PER_PAGE_MOBILE : PER_PAGE_DESKTOP;
+
+  // нарезаем найденных на страницы
+  const chunks = [];
+  for (let i = 0; i < filtered.length; i += perPage) {
+    chunks.push(filtered.slice(i, i + perPage));
+  }
+  if (chunks.length === 0) chunks.push([]);
+
+  const pages = chunks.map((chunk, index) => (
+    <DossierForm
+      key={`page${index}`}
+      bookKey={bookKey}
+      rows={chunk}
+      withDraft={index === chunks.length - 1}
+    />
+  ));
+  const pageCount = pages.length;
+
   const selectPage = (pageIndex) => {
-    const target = Math.min(pageIndex, pageCount - 1);
+    const target = Math.min(Math.max(0, pageIndex), pageCount - 1);
     setSelectedPage(target);
     if (target === currentPage) return;
     pendingPageSelectionRef.current = target;
-    bookRef.current?.pageFlip().turnToPage(target);
+    goToPage(target);
   };
 
   return (
     <div className={styles.wrapper} ref={wrapperRef}>
+      <div className={styles.searchRow}>
+        <input
+          className={styles.searchInput}
+          placeholder="Поиск по фамилии, имени, отчеству…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <input
+          className={styles.searchInputDate}
+          placeholder="Дата: 25.12.1980 или 1980"
+          value={dateQuery}
+          onChange={(e) => setDateQuery(e.target.value)}
+        />
+        {(query || dateQuery) && (
+          <button
+            type="button"
+            className={styles.resetButton}
+            onClick={() => {
+              setQuery("");
+              setDateQuery("");
+            }}
+          >
+            Сбросить
+          </button>
+        )}
+      </div>
+
       <div className={styles.bookContainer}>
         <HTMLFlipBook
-          key={`${pageWidth}x${pageHeight}-${isMobile}`}
+          key={`${pageWidth}x${pageHeight}-${isMobile}-${q}-${dq}`}
           width={pageWidth}
           height={pageHeight}
           className={styles.book}
@@ -125,11 +198,8 @@ const Book = (props) => {
             <div
               key={index}
               className={index % 2 === 0 ? styles.firstPage : styles.secondPage}
-              {...(typeof page === "string"
-                ? { dangerouslySetInnerHTML: { __html: page } }
-                : null)}
             >
-              {typeof page !== "string" ? page : null}
+              {page}
             </div>
           ))}
         </HTMLFlipBook>
@@ -155,7 +225,7 @@ const Book = (props) => {
         </div>
       </div>
       <nav className={styles.pageSelector} aria-label="Выбор страницы">
-        {Array.from({ length: selectorCount }, (_, pageIndex) => (
+        {pages.map((_, pageIndex) => (
           <button
             key={pageIndex}
             type="button"

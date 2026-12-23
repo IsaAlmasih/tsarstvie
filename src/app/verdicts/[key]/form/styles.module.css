@@ -44,11 +44,44 @@
   margin-bottom: auto;
 }
 
+
+.resetButton {
+  padding: 10px 18px;
+  border: 1px solid red;
+  border-radius: 8px;
+  background: rgba(12, 0, 59, 0.6);
+  color: azure;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+
+.searchInput {
+  width: 100%;
+  max-width: 600px;
+  padding: 10px 14px;
+  border: 1px solid red;
+  border-radius: 8px;
+  background: rgba(12, 0, 59, 0.6);
+  color: azure;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+
+
 @media (max-width: 920px) {
   .page {
     padding: 14px 12px;
   }
 }
+
+@media (max-width: 768px) {
+  .bookArea {
+    padding: 8px;
+  }
+}
+
 
 @media (max-width: 625px) {
   .page {

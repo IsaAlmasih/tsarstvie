@@ -8,31 +8,29 @@ export default async function DossierPage({ params, searchParams }) {
   if (!VERDICT_KEYS.includes(key)) notFound();
 
   const sp = await searchParams;
-  const idx = Math.max(0, parseInt(sp?.index ?? "0", 10) || 0);
+  const id = Number(sp?.id);
   const mode = sp?.mode === "edit" ? "edit" : "view";
+  if (!Number.isFinite(id) || id <= 0) notFound();
 
-  const book = `book${key}`;
   const { rows } = await db.query(
-    `SELECT people FROM dossiers WHERE book_key = $1 LIMIT 1`,
-    [book],
+    `SELECT id, surname, name, patronymic, birth_date, dossier, comment
+     FROM people WHERE id = $1 AND book_key = $2`,
+    [id, `book${key}`],
   );
-  const people = Array.isArray(rows[0]?.people) ? rows[0].people : [];
-  const person = people[idx] || {
-    surname: "",
-    name: "",
-    patronymic: "",
-    birthDate: "",
-    dossier: "",
-    comment: "",
+  if (rows.length === 0) notFound();
+
+  const p = rows[0];
+  const person = {
+    id: p.id,
+    surname: p.surname,
+    name: p.name,
+    patronymic: p.patronymic,
+    birthDate: p.birth_date
+      ? new Date(p.birth_date).toISOString().slice(0, 10)
+      : "",
+    dossier: p.dossier,
+    comment: p.comment,
   };
 
-  return (
-    <DossierClient
-      bookKey={key}
-      index={idx}
-      initialMode={mode}
-      person={person}
-      people={people}
-    />
-  );
+  return <DossierClient bookKey={key} initialMode={mode} person={person} />;
 }

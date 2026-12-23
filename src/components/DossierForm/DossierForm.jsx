@@ -5,32 +5,38 @@ import { useRouter } from "next/navigation";
 import styles from "./styles.module.css";
 
 const EMPTY_ROW = {
+  id: null,
   surname: "",
   name: "",
   patronymic: "",
   birthDate: "",
   dossier: "",
+  comment: "",
 };
 
-export default function DossierForm({
-  bookKey,
-  people,
-  start,
-  perPage,
-  isLast,
-}) {
+const toEditable = (p) => ({
+  id: p.id ?? null,
+  surname: p.surname === "нет данных" ? "" : p.surname || "",
+  name: p.name === "нет данных" ? "" : p.name || "",
+  patronymic: p.patronymic === "нет данных" ? "" : p.patronymic || "",
+  birthDate: p.birthDate || "",
+  dossier: p.dossier === "нет данных" ? "" : p.dossier || "",
+  comment: p.comment || "",
+});
+
+export default function DossierForm({ bookKey, rows = [], withDraft = false }) {
   const router = useRouter();
-  const [list, setList] = useState(people);
+  const [list, setList] = useState(rows.map(toEditable));
   const [draft, setDraft] = useState(EMPTY_ROW);
   const [status, setStatus] = useState("idle");
 
   useEffect(() => {
-    setList(people);
-  }, [people]);
+    setList(rows.map(toEditable));
+  }, [rows]);
 
-  const updateRow = (index, field, value) => {
+  const updateRow = (id, field, value) => {
     setList((prev) =>
-      prev.map((row, i) => (i === index ? { ...row, [field]: value } : row)),
+      prev.map((row) => (row.id === id ? { ...row, [field]: value } : row)),
     );
     setStatus("idle");
   };
@@ -40,173 +46,117 @@ export default function DossierForm({
     setStatus("idle");
   };
 
-  // withDraft: true — сохраняем из пустой строки (новый человек),
-  // false — сохраняем существующие строки, черновик не трогаем
-  const save = async (withDraft) => {
-    const updated = withDraft ? [...list, draft] : list;
-    if (updated.length === 0) {
-      setStatus("empty");
-      return;
-    }
+  const saveRow = async (row) => {
     setStatus("saving");
     try {
-      const res = await fetch("/api/dossier", {
-        method: "POST",
+      const res = await fetch("/api/people", {
+        method: row.id ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ book: `book${bookKey}`, people: updated }),
+        body: JSON.stringify({
+          id: row.id,
+          bookKey: `book${bookKey}`,
+          surname: row.surname,
+          name: row.name,
+          patronymic: row.patronymic,
+          birthDate: row.birthDate || null,
+          dossier: row.dossier,
+          comment: row.comment,
+        }),
       });
-      if (res.ok) {
-        setList(updated);
-        if (withDraft) setDraft(EMPTY_ROW);
-        setStatus("saved");
-        router.refresh();
+      if (!res.ok) throw new Error();
+      const { person } = await res.json();
+      if (row.id) {
+        setList((prev) =>
+          prev.map((r) => (r.id === row.id ? toEditable(person) : r)),
+        );
       } else {
-        setStatus("error");
+        setList((prev) => [...prev, toEditable(person)]);
+        setDraft(EMPTY_ROW);
       }
+      setStatus("saved");
+      router.refresh();
     } catch {
       setStatus("error");
     }
   };
 
-  const chunk = list.slice(start, start + perPage);
+  const cell = (row, field, label, type = "text") => (
+    <td className={styles.td}>
+      <input
+        type={type}
+        className={styles.input}
+        value={row[field]}
+        onChange={(e) =>
+          row.id
+            ? updateRow(row.id, field, e.target.value)
+            : updateDraft(field, e.target.value)
+        }
+        aria-label={`${label}${row.id ? "" : ", новый человек"}`}
+      />
+    </td>
+  );
+
+  const rowCells = (row) => (
+    <>
+      {cell(row, "surname", "Фамилия")}
+      {cell(row, "name", "Имя")}
+      {cell(row, "patronymic", "Отчество")}
+      {cell(row, "birthDate", "Дата рождения", "date")}
+      <td className={styles.td}>
+        {row.id && (
+          <Link
+            href={`/verdicts/${bookKey}/dossier?id=${row.id}&mode=edit`}
+            className={styles.dossierLink}
+          >
+            Дополнить
+          </Link>
+        )}
+      </td>
+      <td className={styles.td}>
+        {row.id && (
+          <Link
+            href={`/verdicts/${bookKey}/dossier?id=${row.id}`}
+            className={styles.dossierLink}
+          >
+            {row.dossier ? "Посмотреть" : "Создать"}
+          </Link>
+        )}
+      </td>
+      <td className={styles.td}>
+        <button
+          type="button"
+          className={styles.rowSaveButton}
+          onClick={() => saveRow(row)}
+        >
+          Сохранить
+        </button>
+      </td>
+    </>
+  );
 
   return (
     <div className={styles.page}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th className={styles.th}>Фамилия</th>
-            <th className={styles.th}>Имя</th>
-            <th className={styles.th}>Отчество</th>
-            <th className={styles.th}>Дата рождения</th>
-            <th className={styles.th}>Дополнить досье</th>
-            <th className={styles.th}>Посмотреть досье</th>
-            <th className={styles.th}>Сохранить</th>
-          </tr>
-        </thead>
-        <tbody>
-          {chunk.map((row, i) => {
-            const index = start + i;
-            return (
-              <tr key={index}>
-                <td className={styles.td}>
-                  <input
-                    className={styles.input}
-                    value={row.surname}
-                    onChange={(e) =>
-                      updateRow(index, "surname", e.target.value)
-                    }
-                    aria-label={`Фамилия, строка ${index + 1}`}
-                  />
-                </td>
-                <td className={styles.td}>
-                  <input
-                    className={styles.input}
-                    value={row.name}
-                    onChange={(e) => updateRow(index, "name", e.target.value)}
-                    aria-label={`Имя, строка ${index + 1}`}
-                  />
-                </td>
-                <td className={styles.td}>
-                  <input
-                    className={styles.input}
-                    value={row.patronymic}
-                    onChange={(e) =>
-                      updateRow(index, "patronymic", e.target.value)
-                    }
-                    aria-label={`Отчество, строка ${index + 1}`}
-                  />
-                </td>
-                <td className={styles.td}>
-                  <input
-                    type="date"
-                    className={styles.input}
-                    value={row.birthDate}
-                    onChange={(e) =>
-                      updateRow(index, "birthDate", e.target.value)
-                    }
-                    aria-label={`Дата рождения, строка ${index + 1}`}
-                  />
-                </td>
-                <td className={styles.td}>
-                  <Link
-                    href={`/verdicts/${bookKey}/dossier?index=${index}&mode=edit`}
-                    className={styles.dossierLink}
-                  >
-                    Дополнить
-                  </Link>
-                </td>
-                <td className={styles.td}>
-                  <Link
-                    href={`/verdicts/${bookKey}/dossier?index=${index}`}
-                    className={styles.dossierLink}
-                  >
-                    {row.dossier ? "Посмотреть" : "Создать"}
-                  </Link>
-                </td>
-                <td className={styles.td}>
-                  <button
-                    type="button"
-                    className={styles.rowSaveButton}
-                    onClick={() => save(false)}
-                  >
-                    Сохранить
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-
-          {isLast && (
+      <div className={styles.tableWrap}>
+        <table className={styles.table}>
+          <thead>
             <tr>
-              <td className={styles.td}>
-                <input
-                  className={styles.input}
-                  value={draft.surname}
-                  onChange={(e) => updateDraft("surname", e.target.value)}
-                  aria-label="Фамилия, новый человек"
-                />
-              </td>
-              <td className={styles.td}>
-                <input
-                  className={styles.input}
-                  value={draft.name}
-                  onChange={(e) => updateDraft("name", e.target.value)}
-                  aria-label="Имя, новый человек"
-                />
-              </td>
-              <td className={styles.td}>
-                <input
-                  className={styles.input}
-                  value={draft.patronymic}
-                  onChange={(e) => updateDraft("patronymic", e.target.value)}
-                  aria-label="Отчество, новый человек"
-                />
-              </td>
-              <td className={styles.td}>
-                <input
-                  type="date"
-                  className={styles.input}
-                  value={draft.birthDate}
-                  onChange={(e) => updateDraft("birthDate", e.target.value)}
-                  aria-label="Дата рождения, новый человек"
-                />
-              </td>
-              <td className={styles.td}></td>
-              <td className={styles.td}></td>
-              <td className={styles.td}>
-                <button
-                  type="button"
-                  className={styles.rowSaveButton}
-                  onClick={() => save(true)}
-                >
-                  Сохранить
-                </button>
-              </td>
+              <th className={styles.th}>Фамилия</th>
+              <th className={styles.th}>Имя</th>
+              <th className={styles.th}>Отчество</th>
+              <th className={styles.th}>Дата рождения</th>
+              <th className={styles.th}>Дополнить досье</th>
+              <th className={styles.th}>Посмотреть досье</th>
+              <th className={styles.th}>Сохранить</th>
             </tr>
-          )}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {list.map((row) => (
+              <tr key={row.id}>{rowCells(row)}</tr>
+            ))}
+            {withDraft && <tr>{rowCells(draft)}</tr>}
+          </tbody>
+        </table>
+      </div>
 
       <div className={styles.footer}>
         <span className={styles.status}>
@@ -216,9 +166,7 @@ export default function DossierForm({
               ? "Сохранено ✓"
               : status === "error"
                 ? "Ошибка сохранения"
-                : status === "empty"
-                  ? "Введите фамилию или имя"
-                  : ""}
+                : ""}
         </span>
       </div>
     </div>

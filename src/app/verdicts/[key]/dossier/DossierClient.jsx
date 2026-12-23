@@ -3,33 +3,26 @@ import React, { useState } from "react";
 import Link from "next/link";
 import styles from "./styles.module.css";
 
-export default function DossierClient({
-  bookKey,
-  index,
-  initialMode,
-  person,
-  people,
-}) {
+export default function DossierClient({ bookKey, initialMode, person }) {
   const [mode, setMode] = useState(initialMode);
-  const [text, setText] = useState(person.dossier || "");
+  const [text, setText] = useState(
+    person.dossier === "нет данных" ? "" : person.dossier || "",
+  );
   const [comment, setComment] = useState(person.comment || "");
   const [status, setStatus] = useState("idle");
 
   const fio =
     [person.surname, person.name, person.patronymic]
-      .filter(Boolean)
-      .join(" ") || "—";
+      .filter((v) => v && v !== "нет данных")
+      .join(" ") || "нет данных";
 
   const save = async () => {
     setStatus("saving");
-    const updated = people.map((p, i) =>
-      i === index ? { ...p, dossier: text, comment } : p,
-    );
     try {
-      const res = await fetch("/api/dossier", {
-        method: "POST",
+      const res = await fetch("/api/people", {
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ book: `book${bookKey}`, people: updated }),
+        body: JSON.stringify({ id: person.id, dossier: text, comment }),
       });
       if (res.ok) {
         setStatus("saved");
@@ -98,14 +91,13 @@ export default function DossierClient({
     );
   }
 
-  // режим просмотра
   return (
     <div className={styles.page}>
       <div className={styles.fio}>{fio}</div>
       <div className={styles.value}>
-        Дата рождения: {person.birthDate || "—"}
+        Дата рождения: {person.birthDate || "нет данных"}
       </div>
-      {person.dossier ? (
+      {person.dossier && person.dossier !== "нет данных" ? (
         <div className={styles.dossier}>{person.dossier}</div>
       ) : (
         <div className={styles.empty}>
